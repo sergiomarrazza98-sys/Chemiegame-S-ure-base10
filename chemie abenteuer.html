@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemie-Abenteuer: Säure & Base</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --acid: #00e5ff;
+  --base: #ff6b35;
+  --neutral: #a8ff78;
+  --dark: #050a0e;
+  --dark2: #0d1b2a;
+  --dark3: #1b2a3b;
+  --text: #e8f4f8;
+  --muted: #7a9ab0;
+  --gold: #ffd700;
+  --danger: #ff3366;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.bg-bubbles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.bubble {
+  position: absolute; border-radius: 50%;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+  10% { opacity: 0.07; }
+  90% { opacity: 0.04; }
+  100% { transform: translateY(-150px) scale(1.2); opacity: 0; }
+}
+
+/* SCREENS */
+.screen { display: none !important; }
+.screen.active { display: block !important; }
+#screen-title.active { display: flex !important; }
+#screen-game.active { display: flex !important; }
+#screen-end.active { display: flex !important; }
+
+#screen-title {
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+#screen-game {
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 1.5rem;
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+#screen-end {
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* TITLE */
+.title-emblem {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  border: 3px solid var(--acid);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  margin-bottom: 2rem;
+  animation: pulse-glow 3s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 30px rgba(0,229,255,0.1);
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 30px rgba(0,229,255,0.1); }
+  50% { box-shadow: 0 0 40px rgba(0,229,255,0.8), inset 0 0 50px rgba(0,229,255,0.2); }
+}
+.title-main {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  background: linear-gradient(135deg, #00e5ff, #ffffff, #ff6b35);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  letter-spacing: 2px;
+}
+.title-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+}
+.title-desc {
+  max-width: 580px;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #b8d4e0;
+  margin-bottom: 2.5rem;
+  font-style: italic;
+}
+
+/* GROUP GRID */
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  max-width: 880px;
+  width: 100%;
+  margin-bottom: 2rem;
+}
+.group-card {
+  background: var(--dark2);
+  border: 2px solid var(--dark3);
+  border-radius: 16px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.group-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.group-card.accent-cyan:hover  { border-color: #00e5ff; box-shadow: 0 10px 30px rgba(0,229,255,0.2); }
+.group-card.accent-orange:hover { border-color: #ff6b35; box-shadow: 0 10px 30px rgba(255,107,53,0.2); }
+.group-card.accent-green:hover  { border-color: #a8ff78; box-shadow: 0 10px 30px rgba(168,255,120,0.2); }
+.group-card.accent-pink:hover   { border-color: #ff66aa; box-shadow: 0 10px 30px rgba(255,102,170,0.2); }
+.group-card.accent-gold:hover   { border-color: #ffcc44; box-shadow: 0 10px 30px rgba(255,204,68,0.2); }
+.group-card.accent-violet:hover { border-color: #aa88ff; box-shadow: 0 10px 30px rgba(170,136,255,0.2); }
+
+.group-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+.group-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+}
+.gc-cyan   .group-name { color: #00e5ff; }
+.gc-orange .group-name { color: #ff6b35; }
+.gc-green  .group-name { color: #a8ff78; }
+.gc-pink   .group-name { color: #ff66aa; }
+.gc-gold   .group-name { color: #ffcc44; }
+.gc-violet .group-name { color: #aa88ff; }
+
+.group-setting {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 0.6rem;
+}
+.group-desc { font-size: 0.95rem; color: #9ab8c8; line-height: 1.6; }
+
+/* GAME HEADER */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--dark3);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.game-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.9rem;
+  color: var(--acid);
+}
+.game-title.col-cyan   { color: #00e5ff; }
+.game-title.col-orange { color: #ff6b35; }
+.game-title.col-green  { color: #a8ff78; }
+.game-title.col-pink   { color: #ff66aa; }
+.game-title.col-gold   { color: #ffcc44; }
+.game-title.col-violet { color: #aa88ff; }
+
+.progress-wrap { display: flex; align-items: center; gap: 0.75rem; }
+.progress-bar {
+  width: 130px; height: 7px;
+  background: var(--dark3); border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--acid), #fff);
+  transition: width 0.5s ease;
+}
+.pfill-cyan   { background: linear-gradient(90deg, #00e5ff, #ffffff); }
+.pfill-orange { background: linear-gradient(90deg, #ff6b35, #ffcc88); }
+.pfill-green  { background: linear-gradient(90deg, #a8ff78, #ffffff); }
+.pfill-pink   { background: linear-gradient(90deg, #ff66aa, #ffccdd); }
+.pfill-gold   { background: linear-gradient(90deg, #ffcc44, #ffffff); }
+.pfill-violet { background: linear-gradient(90deg, #aa88ff, #ffffff); }
+
+.progress-label { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.score-display {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--gold);
+  background: rgba(255,215,0,0.1);
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255,215,0,0.3);
+}
+.lives-display { display: flex; gap: 0.3rem; font-size: 1.1rem; }
+.heart.lost { opacity: 0.2; filter: grayscale(1); }
+
+/* STORY PANEL */
+.story-panel {
+  background: var(--dark2);
+  border: 1px solid var(--dark3);
+  border-left: 4px solid var(--acid);
+  border-radius: 0 12px 12px 0;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  animation: fadeSlide 0.4s ease;
+}
+.sp-cyan   { border-left-color: #00e5ff; }
+.sp-orange { border-left-color: #ff6b35; }
+.sp-green  { border-left-color: #a8ff78; }
+.sp-pink   { border-left-color: #ff66aa; }
+.sp-gold   { border-left-color: #ffcc44; }
+.sp-violet { border-left-color: #aa88ff; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.story-loc {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 0.9rem;
+  opacity: 0.7;
+}
+.story-emoji { font-size: 2.8rem; display: block; margin-bottom: 0.9rem; }
+.story-text { font-size: 1.08rem; line-height: 1.9; color: var(--text); }
+.story-text em { color: #00e5ff; font-style: normal; font-weight: 600; }
+
+/* QUESTION PANEL */
+.q-panel {
+  background: linear-gradient(135deg, rgba(0,229,255,0.04), rgba(255,107,53,0.04));
+  border: 1px solid rgba(0,229,255,0.15);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  animation: fadeSlide 0.4s ease 0.1s both;
+}
+.q-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 0.75rem;
+}
+.q-text {
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.75;
+  margin-bottom: 1.25rem;
+  color: #d0eaf5;
+  white-space: pre-line;
+}
+
+/* MC OPTIONS */
+.mc-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+@media(max-width:520px) { .mc-options { grid-template-columns: 1fr; } }
+.mc-btn {
+  background: var(--dark3);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  color: var(--text);
+  font-family: 'Crimson Pro', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  line-height: 1.5;
+}
+.mc-btn:hover:not(:disabled) {
+  border-color: rgba(0,229,255,0.5);
+  background: rgba(0,229,255,0.07);
+  transform: translateX(3px);
+}
+.mc-btn.correct { border-color: #a8ff78 !important; background: rgba(168,255,120,0.14) !important; color: #a8ff78; }
+.mc-btn.wrong   { border-color: #ff3366 !important; background: rgba(255,51,102,0.14) !important; color: #ff8888; }
+.mc-btn:disabled { cursor: default; }
+.opt-letter {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* INPUT */
+.input-wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+.chem-input {
+  background: var(--dark3);
+  border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.chem-input:focus { border-color: #00e5ff; }
+.hint-text { font-size: 0.9rem; color: var(--muted); font-style: italic; }
+
+/* FEEDBACK */
+.feedback {
+  border-radius: 10px;
+  padding: 1.2rem;
+  margin-top: 1rem;
+  display: none;
+  animation: fadeSlide 0.3s ease;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: rgba(168,255,120,0.09); border: 1px solid rgba(168,255,120,0.3); }
+.feedback.wrong   { background: rgba(255,51,102,0.09);  border: 1px solid rgba(255,51,102,0.3); }
+.fb-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+.feedback.correct .fb-title { color: #a8ff78; }
+.feedback.wrong   .fb-title { color: #ff6688; }
+.fb-explain { font-size: 0.97rem; line-height: 1.75; color: var(--text); }
+.fb-explain .formula {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82em;
+  background: rgba(255,255,255,0.1);
+  padding: 0.1em 0.45em;
+  border-radius: 4px;
+}
+
+/* BUTTONS */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: linear-gradient(135deg, #00e5ff, rgba(0,229,255,0.6));
+  border: none; border-radius: 10px;
+  padding: 0.85rem 2rem;
+  color: #050a0e;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+.btn-primary.col-orange { background: linear-gradient(135deg, #ff6b35, rgba(255,107,53,0.6)); }
+.btn-primary.col-green  { background: linear-gradient(135deg, #a8ff78, rgba(168,255,120,0.6)); }
+.btn-primary.col-pink   { background: linear-gradient(135deg, #ff66aa, rgba(255,102,170,0.6)); }
+.btn-primary.col-gold   { background: linear-gradient(135deg, #ffcc44, rgba(255,204,68,0.6)); }
+.btn-primary.col-violet { background: linear-gradient(135deg, #aa88ff, rgba(170,136,255,0.6)); }
+.btn-danger { background: linear-gradient(135deg, #ff3366, #ff8888) !important; }
+
+.btn-sec {
+  background: transparent; border: 2px solid var(--dark3);
+  border-radius: 10px; padding: 0.7rem 1.4rem;
+  color: var(--muted); font-family: 'Space Mono', monospace;
+  font-size: 0.78rem; cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+}
+.btn-sec:hover { border-color: var(--muted); color: var(--text); }
+
+.back-btn {
+  background: transparent; border: none;
+  color: var(--muted); font-family: 'Space Mono', monospace;
+  font-size: 0.72rem; cursor: pointer; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 0.4rem;
+  transition: color 0.2s; margin-bottom: 0.25rem;
+}
+.back-btn:hover { color: var(--text); }
+
+.actions-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; padding: 0.5rem 0; }
+
+/* END SCREEN */
+.end-icon { font-size: 5rem; margin-bottom: 1.5rem; animation: bounce-in 0.6s ease 0.2s both; }
+@keyframes bounce-in {
+  0% { transform: scale(0) rotate(-15deg); }
+  65% { transform: scale(1.2) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.end-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  margin-bottom: 1rem;
+}
+.end-title.win {
+  background: linear-gradient(135deg, #ffd700, #fff, #a8ff78);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.end-title.lose { color: var(--danger); }
+.end-story { max-width: 540px; font-size: 1.08rem; line-height: 1.85; color: #b8d4e0; font-style: italic; margin-bottom: 2rem; }
+.end-score-box {
+  background: var(--dark2); border: 2px solid var(--gold);
+  border-radius: 16px; padding: 1.75rem 3rem; margin-bottom: 2rem;
+  box-shadow: 0 0 30px rgba(255,215,0,0.2);
+}
+.end-score-label { font-family: 'Space Mono', monospace; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 0.4rem; }
+.end-score-num { font-family: 'Cinzel Decorative', serif; font-size: 3rem; color: var(--gold); }
+.rating-stars { font-size: 1.8rem; margin: 0.4rem 0; }
+.end-summary {
+  background: var(--dark2); border-radius: 12px;
+  padding: 1.4rem; margin-bottom: 2rem; max-width: 480px; width: 100%; text-align: left;
+}
+.summary-row {
+  display: flex; justify-content: space-between;
+  padding: 0.4rem 0; border-bottom: 1px solid var(--dark3); font-size: 0.95rem;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-label { color: var(--muted); }
+.summary-val { font-family: 'Space Mono', monospace; color: var(--text); }
+.end-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--dark2); }
+::-webkit-scrollbar-thumb { background: var(--dark3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="bg-bubbles" id="bubbles"></div>
+
+<!-- ===== TITLE SCREEN ===== -->
+<div id="screen-title" class="screen active">
+  <div class="title-emblem">⚗️</div>
+  <h1 class="title-main">Säure &amp; Base</h1>
+  <p class="title-sub">Das Chemie-Abenteuer · Klasse 9/10</p>
+  <p class="title-desc">
+    Sechs Missionen. Sechs verschiedene Welten. Dein Wissen über Säuren, Basen,
+    pH-Wert und Neutralisation entscheidet, ob die Mission gelingt.
+  </p>
+  <p style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:3px;margin-bottom:1.5rem;">Wähle deine Gruppe</p>
+
+  <div class="group-grid">
+    <div class="group-card gc-cyan accent-cyan" onclick="startGame(0)">
+      <span class="group-icon">🧪</span>
+      <div class="group-name">Gruppe A</div>
+      <div class="group-setting">Labor der Alchemisten</div>
+      <p class="group-desc">Das alte Forschungslabor wurde aktiviert. Kalibriere die Reaktionen, bevor alles explodiert.</p>
+    </div>
+    <div class="group-card gc-orange accent-orange" onclick="startGame(1)">
+      <span class="group-icon">🏭</span>
+      <div class="group-name">Gruppe B</div>
+      <div class="group-setting">Die Chemie-Fabrik</div>
+      <p class="group-desc">Produktionsausfall! Die Anlage produziert falsche pH-Werte. Rette den Betrieb.</p>
+    </div>
+    <div class="group-card gc-green accent-green" onclick="startGame(2)">
+      <span class="group-icon">🌊</span>
+      <div class="group-name">Gruppe C</div>
+      <div class="group-setting">Tiefsee-Station NEPTUN</div>
+      <p class="group-desc">Die Unterwasserstation hat ein Leck. Säuren bedrohen die Besatzung – neutralisiere die Gefahr.</p>
+    </div>
+    <div class="group-card gc-pink accent-pink" onclick="startGame(3)">
+      <span class="group-icon">🚀</span>
+      <div class="group-name">Gruppe D</div>
+      <div class="group-setting">Raumstation Alpha</div>
+      <p class="group-desc">Im Weltraum läuft die Lebenserhaltung auf Chemie. Halte die Crew am Leben.</p>
+    </div>
+    <div class="group-card gc-gold accent-gold" onclick="startGame(4)">
+      <span class="group-icon">🏰</span>
+      <div class="group-name">Gruppe E</div>
+      <div class="group-setting">Mittelalter-Apotheke</div>
+      <p class="group-desc">Als Wanderapotheker brauchst du chemisches Wissen, um Gifte zu neutralisieren und Salze herzustellen.</p>
+    </div>
+    <div class="group-card gc-violet accent-violet" onclick="startGame(5)">
+      <span class="group-icon">🔬</span>
+      <div class="group-name">Gruppe F</div>
+      <div class="group-setting">Forensik-Institut</div>
+      <p class="group-desc">Ein chemisches Verbrechen! Analysiere die unbekannte Substanz und überführe den Täter.</p>
+    </div>
+  </div>
+  <p style="font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--muted);letter-spacing:2px;">🎯 JEDE GRUPPE · GLEICHE THEMEN · ANDERE GESCHICHTE</p>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div>
+      <button class="back-btn" onclick="goHome()">◀ GRUPPEN</button>
+      <div class="game-title" id="game-title">Gruppe A</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <div class="lives-display" id="lives-display"></div>
+      <div class="score-display" id="score-display">0 Pkt</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill pfill-cyan" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="progress-label">0/6</span>
+    </div>
+    <span style="font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--muted);" id="chapter-label">Kapitel 1</span>
+  </div>
+  <div id="game-content"></div>
+</div>
+
+<!-- ===== END SCREEN ===== -->
+<div id="screen-end" class="screen">
+  <div id="end-icon" class="end-icon">🏆</div>
+  <h2 id="end-title" class="end-title win">Mission abgeschlossen!</h2>
+  <p id="end-story" class="end-story"></p>
+  <div class="end-score-box">
+    <div class="end-score-label">Punkte</div>
+    <div class="end-score-num" id="end-score">0</div>
+    <div class="rating-stars" id="rating-stars">⭐⭐⭐</div>
+  </div>
+  <div class="end-summary" id="end-summary"></div>
+  <div class="end-btns">
+    <button class="btn-primary" onclick="goHome()">🏠 Neue Gruppe</button>
+    <button class="btn-sec" onclick="restartGame()">🔄 Nochmal</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const GROUPS = [
+  {
+    id:0, name:"Gruppe A", setting:"Labor der Alchemisten", col:"cyan",
+    intro:"Du betrittst das verlassene Labor des alten Chemikers Doktor Arrenius. Überall Fläschchen mit seltsamen Flüssigkeiten – manche dampfen, manche glühen. Ein Zettel liegt auf dem Tisch: <em>„Nur wer die Geheimnisse der Säuren und Basen kennt, entkommt lebendig."</em>",
+    win:"Das letzte Schloss springt auf. Du hast alle Geheimnisse des Labors gelüftet. Doktor Arrenius' Geist nickt anerkennend – du wärst würdig, sein Erbe anzutreten. 🧪✨",
+    lose:"Die Flüssigkeiten reagieren unkontrolliert. Das Labor füllt sich mit Dampf... beim nächsten Versuch besser vorbereiten!",
+    questions:[
+      { loc:"🧪 Eingangsschleuse", icon:"🚪",
+        story:"Die Tür ist verriegelt. Ein Schild erklärt: <em>„Nur ein Wissender darf eintreten."</em> Neben der Tür hängen vier Fläschchen – du musst die Säure identifizieren.",
+        type:"mc", pts:10,
+        q:"Welche der folgenden Substanzen ist eine Säure nach Arrhenius?",
+        opts:["NaOH – löst sich und gibt OH⁻ ab","HCl – löst sich und gibt H⁺ ab","NaCl – neutral","Ca(OH)₂ – Base"],
+        correct:1,
+        explain:"Nach Arrhenius ist eine Säure eine Substanz, die in Wasser <span class='formula'>H⁺</span>-Ionen abgibt. HCl → H⁺ + Cl⁻. NaOH dagegen gibt OH⁻-Ionen ab und ist daher eine Base."
+      },
+      { loc:"⚗️ Reagenzglas-Regal", icon:"🧫",
+        story:"Ein Regal mit 20 Flüssigkeiten. Das pH-Meter liegt auf dem Tisch. Doktor Arrenius hat notiert: <em>„Mein stärkstes Präparat hat pH 1 – behandle es mit Vorsicht."</em>",
+        type:"mc", pts:10,
+        q:"Was sagt ein pH-Wert von 1 über eine Lösung aus?",
+        opts:["Stark basisch, viele OH⁻-Ionen","Leicht sauer, kaum H⁺-Ionen","Stark sauer, sehr viele H⁺-Ionen","Neutral wie reines Wasser"],
+        correct:2,
+        explain:"Der pH-Wert gibt die Konzentration der H⁺-Ionen an: je kleiner der pH, desto saurer. pH 1 = sehr stark sauer. pH 7 = neutral. pH > 7 = basisch."
+      },
+      { loc:"🔥 Reaktionskammer", icon:"💥",
+        story:"Ein Tank Salzsäure (HCl), ein Tank Natronlauge (NaOH). Die Anweisung: <em>„Mische gleiche Mengen, um das Schloss zu öffnen."</em> Aber zuerst die Reaktion verstehen.",
+        type:"mc", pts:15,
+        q:"Was entsteht bei der Reaktion von Salzsäure (HCl) mit Natriumhydroxid (NaOH)?",
+        opts:["HCl + NaOH → NaCl + H₂O","HCl + NaOH → Na + Cl + H₂O","2HCl + NaOH → NaCl₂ + H₂O","HCl + NaOH → NaH + ClOH"],
+        correct:0,
+        explain:"Neutralisationsreaktion: <span class='formula'>HCl + NaOH → NaCl + H₂O</span>. Die H⁺-Ionen der Säure und die OH⁻-Ionen der Base bilden Wasser. Als Salz entsteht Natriumchlorid (NaCl) – Kochsalz!"
+      },
+      { loc:"⚖️ Waagenraum", icon:"🧮",
+        story:"Ein altes Pergament fordert: <em>„Bereite 2 Liter Salzsäure mit Massenkonzentration 3,65 g/L vor. Wieviel Gramm HCl benötigst du?"</em>",
+        type:"input", pts:20,
+        q:"Berechne die benötigte Masse m(HCl) für 2 L Lösung mit β = 3,65 g/L.\nFormel: m = β · V\nGib das Ergebnis in Gramm an:",
+        hint:"β = 3,65 g/L · V = 2 L → m = ?",
+        correct:"7.3", alt:["7,3"],
+        explain:"m = β · V = 3,65 g/L · 2 L = <span class='formula'>7,3 g</span>. Die Massenkonzentration β gibt die Masse des gelösten Stoffes pro Liter an."
+      },
+      { loc:"🏺 Salzgewölbe", icon:"🔮",
+        story:"Regale voll Kristallen. Ein Schild fragt: <em>„Welches Salz entsteht, wenn ich Schwefelsäure mit Calciumhydroxid neutralisiere?"</em>",
+        type:"mc", pts:15,
+        q:"Welches Salz entsteht bei: H₂SO₄ + Ca(OH)₂ → ?",
+        opts:["CaSO₄ + 2 H₂O (Calciumsulfat + Wasser)","CaS + 2 H₂O + O₂","Ca₂SO₄ + H₂O","CaH₂ + SO₄"],
+        correct:0,
+        explain:"<span class='formula'>H₂SO₄ + Ca(OH)₂ → CaSO₄ + 2 H₂O</span>. Calciumsulfat (CaSO₄) ist als Gips bekannt! Das Anion der Säure (SO₄²⁻) verbindet sich mit dem Kation der Base (Ca²⁺)."
+      },
+      { loc:"🚪 Endkammer", icon:"🗝️",
+        story:"Die letzte Prüfung: <em>„Magnesium reagiert mit Salzsäure – das zeigt mir, ob du wirklich verstehst, was eine Säure ist."</em>",
+        type:"mc", pts:20,
+        q:"Was beobachtet man, wenn Magnesium (Mg) in Salzsäure (HCl) getaucht wird?",
+        opts:["Mg + 2 HCl → MgCl₂ + H₂↑ (Gasblasen, Mg löst sich)","Mg + HCl → MgH + Cl (kein Effekt)","Mg + 2 HCl → MgO + H₂O (weißer Niederschlag)","Mg sinkt als Mg²⁺ zu Boden"],
+        correct:0,
+        explain:"Säure + Metall: <span class='formula'>Mg + 2 HCl → MgCl₂ + H₂↑</span>. Mg löst sich auf, Gasblasen steigen auf – typisch für unedle Metalle in Säuren."
+      }
+    ]
+  },
+  {
+    id:1, name:"Gruppe B", setting:"Die Chemie-Fabrik", col:"orange",
+    intro:"Die Sirenen der <em>ChemTech GmbH</em> heulen durch die Nacht. Du bist Schichtleiter: <em>„Die Reaktoren laufen auf dem falschen pH – Tank 7 explodiert in 30 Minuten!"</em> Du rennst zum Kontrollraum.",
+    win:"Tank 7 ist stabil. Die Fabrik läuft wieder. Der Betriebsleiter verspricht eine Gehaltserhöhung. Du hast das Unternehmen gerettet! 🏭🎉",
+    lose:"Tank 7 überschäumt... aber keine Sorge – bei Chemie muss man manchmal mehrfach experimentieren!",
+    questions:[
+      { loc:"🏭 Kontrollraum", icon:"💻",
+        story:"Monitor 1 zeigt pH 2,5 in Tank Alpha. Der Betriebsleiter: <em>„Ist das sauer oder basisch? Müssen wir Lauge oder Säure hinzufügen?"</em>",
+        type:"mc", pts:10,
+        q:"Tank Alpha hat pH 2,5. Wie ist diese Lösung einzustufen?",
+        opts:["Stark sauer (pH < 7)","Leicht basisch (pH > 7)","Neutral (pH = 7)","Leicht sauer, fast neutral"],
+        correct:0,
+        explain:"pH 2,5 < 7 → die Lösung ist stark sauer. Um zu neutralisieren, muss eine Base (Lauge) hinzugefügt werden. pH 7 = neutral, pH > 7 = basisch."
+      },
+      { loc:"⚙️ Tank 7", icon:"🔴",
+        story:"Tank 7 enthält Schwefelsäure (H₂SO₄). Der Computer fragt nach der korrekten Neutralisationsgleichung.",
+        type:"mc", pts:15,
+        q:"Neutralisation von Schwefelsäure mit Natriumhydroxid – welche Gleichung stimmt?",
+        opts:["H₂SO₄ + 2 NaOH → Na₂SO₄ + 2 H₂O","H₂SO₄ + NaOH → NaSO₄ + H₂O","H₂SO₄ + Na → Na₂SO₄ + H₂","2 H₂SO₄ + NaOH → Na₂SO₄ + 2 H₂"],
+        correct:0,
+        explain:"<span class='formula'>H₂SO₄ + 2 NaOH → Na₂SO₄ + 2 H₂O</span>. H₂SO₄ ist eine zweiprotonige Säure – es werden 2 Mol NaOH benötigt! Salz: Na₂SO₄ (Natriumsulfat)."
+      },
+      { loc:"🧪 Qualitätslabor", icon:"📊",
+        story:"7,3 g HCl in 500 mL Lösung. Die QS-Abteilung braucht die Massenkonzentration.",
+        type:"input", pts:20,
+        q:"Berechne β(HCl) der Lösung.\nβ = m / V\nm = 7,3 g, V = 500 mL = 0,5 L\nErgebnis in g/L:",
+        hint:"V: 500 mL = 0,5 L umrechnen!",
+        correct:"14.6", alt:["14,6"],
+        explain:"β = m / V = 7,3 g / 0,5 L = <span class='formula'>14,6 g/L</span>. Achtung: 500 mL = 0,5 L!"
+      },
+      { loc:"🏗️ Produktionsstraße B", icon:"🏭",
+        story:"Der Techniker: <em>„Wenn wir Salzsäure mit Zink reagieren lassen – was bekommen wir?"</em>",
+        type:"mc", pts:15,
+        q:"Was entsteht bei der Reaktion von Zink (Zn) mit Salzsäure (HCl)?",
+        opts:["ZnCl₂ + H₂↑","ZnH₂ + Cl₂","Zn(OH)₂ + HCl","ZnO + H₂O"],
+        correct:0,
+        explain:"<span class='formula'>Zn + 2 HCl → ZnCl₂ + H₂↑</span>. Zink als unedles Metall löst sich in Säure. Es entstehen Zinkchlorid (Salz) und Wasserstoffgas (H₂)."
+      },
+      { loc:"🔬 Forschungsabteilung", icon:"🔭",
+        story:"Der Forschungsleiter stellt eine Frage zur Arrhenius-Theorie.",
+        type:"mc", pts:10,
+        q:"Was charakterisiert eine Base nach Arrhenius?",
+        opts:["Sie gibt in Wasser OH⁻-Ionen ab","Sie nimmt H⁺-Ionen auf","Sie enthält immer Metalle","Sie hat immer pH = 14"],
+        correct:0,
+        explain:"Nach Arrhenius: Eine Base gibt in Wasser <span class='formula'>OH⁻</span>-Ionen ab. Beispiel: NaOH → Na⁺ + OH⁻. Der pH steigt über 7."
+      },
+      { loc:"💾 Abschluss-Audit", icon:"✅",
+        story:"Der Betriebsprüfer: <em>„Welches Salz entsteht bei Phosphorsäure mit Calciumhydroxid?"</em>",
+        type:"mc", pts:20,
+        q:"Vervollständige: 2 H₃PO₄ + 3 Ca(OH)₂ → ? + ?",
+        opts:["Ca₃(PO₄)₂ + 6 H₂O","CaPO₄ + H₂O","Ca₂PO₄ + 3 H₂O","Ca(H₂PO₄)₂ + H₂O"],
+        correct:0,
+        explain:"<span class='formula'>2 H₃PO₄ + 3 Ca(OH)₂ → Ca₃(PO₄)₂ + 6 H₂O</span>. Calciumphosphat – auch Mineral in Knochen und Zähnen! Koeffizienten beachten: 3 Ca²⁺ für 2 PO₄³⁻."
+      }
+    ]
+  },
+  {
+    id:2, name:"Gruppe C", setting:"Tiefsee-Station NEPTUN", col:"green",
+    intro:"500 Meter unter dem Meeresspiegel schlägt die rote Alarmlampe. Ein Behälter Schwefelsäure leckt. Das Kühlsystem ist gefährdet. Du bist der einzige Chemiker an Bord. <em>„Du musst das lösen – jetzt!"</em>",
+    win:"Das Leck ist abgedichtet, die Säure neutralisiert, die Station gerettet. Der Stationsleiter nennt dich 'den besten Chemiker, den NEPTUN je hatte'. 🌊🏆",
+    lose:"Die Pumpen stoppen... aber kein Schaden entstand. Komm nochmal – dieses Mal schaffst du es!",
+    questions:[
+      { loc:"🌊 Tiefe 500m", icon:"🚨",
+        story:"Sensor meldet pH 2 in Kammer 4. Kollegin: <em>„Muss ich evakuieren? Ist das gefährlich?"</em>",
+        type:"mc", pts:10,
+        q:"Ordne zu: pH 2 / pH 7 / pH 10 / pH 14",
+        opts:["pH 2 = stark sauer | pH 7 = neutral | pH 10 = basisch | pH 14 = stark basisch","pH 2 = neutral | pH 7 = sauer | pH 10 = stark basisch | pH 14 = sauer","pH 2 = leicht sauer | pH 7 = stark sauer | pH 10 = neutral | pH 14 = basisch","Alle vier gleich sauer"],
+        correct:0,
+        explain:"pH-Skala: 0–6 = sauer (je kleiner, desto saurer), 7 = neutral, 8–14 = basisch. pH 2 ist sehr gefährlich – vergleichbar mit Magensäure!"
+      },
+      { loc:"🔧 Maschinendeck", icon:"⚙️",
+        story:"200 mL Schwefelsäure (H₂SO₄) mit Massenkonzentration 4,9 g/L. Du berechnest schnell die Masse.",
+        type:"input", pts:20,
+        q:"Wieviel Gramm H₂SO₄ sind das?\nm = β · V\nβ = 4,9 g/L, V = 200 mL = 0,2 L\nErgebnis in Gramm:",
+        hint:"V: 200 mL = 0,2 L",
+        correct:"0.98", alt:["0,98"],
+        explain:"m = β · V = 4,9 g/L · 0,2 L = <span class='formula'>0,98 g</span>. Einheiten prüfen: mL → L (÷1000)!"
+      },
+      { loc:"💧 Wasserlabor", icon:"🧪",
+        story:"Du testest Proben. Eine schäumt bei Säurezugabe, eine löst Zink auf. Du musst die Base identifizieren.",
+        type:"mc", pts:10,
+        q:"Welche der folgenden Substanzen ist eine BASE?",
+        opts:["Salzsäure (HCl) – pH 1","Essigsäure (CH₃COOH) – pH 3","Kalkwasser Ca(OH)₂ – pH 12","Kohlensäure (H₂CO₃) – pH 4"],
+        correct:2,
+        explain:"<span class='formula'>Ca(OH)₂</span> = Calciumhydroxid = Kalkwasser ist eine Base. pH 12 > 7 bestätigt das. Alle anderen: Säuren (pH < 7)."
+      },
+      { loc:"⚗️ Reaktionskammer C4", icon:"🌡️",
+        story:"Das Mischprotokoll für die Neutralisation:",
+        type:"mc", pts:15,
+        q:"HNO₃ + KOH → ?\n(Salpetersäure + Kaliumhydroxid)",
+        opts:["KNO₃ + H₂O (Kaliumnitrat + Wasser)","K + NO₃ + H₂O","KH + NO₃ + OH","KOH₂ + NO₃"],
+        correct:0,
+        explain:"<span class='formula'>HNO₃ + KOH → KNO₃ + H₂O</span>. Säure + Base → Salz + Wasser. KNO₃ = Kaliumnitrat (früher für Schießpulver verwendet!)."
+      },
+      { loc:"🏗️ Metallstruktur", icon:"🔩",
+        story:"Stahlträger zeigen Korrosionsspuren. Der Säureangriff auf Metall muss verstanden werden.",
+        type:"mc", pts:15,
+        q:"Eisen (Fe) + Salzsäure (HCl): Welches Produkt entsteht NICHT?",
+        opts:["FeCl₂ (Eisenchlorid) – entsteht","H₂↑ (Wasserstoffgas) – entsteht","H₂O (Wasser) – entsteht NICHT","Fe wird oxidiert – richtig"],
+        correct:2,
+        explain:"<span class='formula'>Fe + 2 HCl → FeCl₂ + H₂↑</span>. Bei Metall + Säure: Salz + Wasserstoff – aber KEIN Wasser! Wasser entsteht bei Neutralisation (Säure + Base)."
+      },
+      { loc:"🚀 Rettungskapsel", icon:"🎯",
+        story:"Für den Abschlussbericht: 3,65 g HCl wurden verbraucht. M(HCl) = 36,5 g/mol.",
+        type:"input", pts:20,
+        q:"Berechne die Stoffmenge n(HCl).\nn = m / M\nm = 3,65 g, M = 36,5 g/mol\nErgebnis in mol:",
+        hint:"n = m / M",
+        correct:"0.1", alt:["0,1"],
+        explain:"n = m / M = 3,65 / 36,5 = <span class='formula'>0,1 mol</span>. Die Stoffmenge n (mol) verbindet Masse und Teilchenanzahl."
+      }
+    ]
+  },
+  {
+    id:3, name:"Gruppe D", setting:"Raumstation Alpha", col:"pink",
+    intro:"An Bord der <em>Raumstation Alpha</em>, 400 km über der Erde. Die KI meldet: <em>„Chemiker benötigt. pH-Abweichung in Lebenserhaltung Sektion 3. Manueller Eingriff notwendig."</em> Du bist dran.",
+    win:"Alle Systeme grün. Mission Control: 'Exzellente Arbeit, Chemiker. Die Crew ist in Sicherheit.' Du schaust auf die Erde – und lächelst. 🚀🌍",
+    lose:"Die Systeme flackern... aber kein Problem. Chemie ist Übungssache. Starte neu und rette die Crew!",
+    questions:[
+      { loc:"🚀 Sektion 3 · 400km Höhe", icon:"🌍",
+        story:"Wasser-Recycling zeigt pH 9. Trinkwasser-Grenzwert ist pH 6,5–8,5. Die KI fragt: <em>„Liegt pH 9 im Grenzwert?"</em>",
+        type:"mc", pts:10,
+        q:"pH 9 – was stimmt?",
+        opts:["Basisch (pH > 7) – außerhalb des Grenzwerts","Sauer (pH < 7) – gefährlich für Metalle","Neutral – alles in Ordnung","pH 9 existiert nicht auf der Skala"],
+        correct:0,
+        explain:"pH 9 > 7 = basisch. Trinkwasser: pH 6,5–8,5. pH 9 ist zu basisch – man muss Säure hinzufügen, um zu neutralisieren."
+      },
+      { loc:"🔬 Chemielabor Alpha", icon:"🧪",
+        story:"Auftrag: <em>„Erstelle die Neutralisationsgleichung für Essigsäure mit Kaliumhydroxid."</em>",
+        type:"mc", pts:15,
+        q:"CH₃COOH + KOH → ?\n(Essigsäure + Kaliumhydroxid)",
+        opts:["CH₃COOK + H₂O (Kaliumacetat + Wasser)","CH₃K + COOH + H₂O","CH₃COOH₂ + KO","K + CH₃COO + H₂O"],
+        correct:0,
+        explain:"<span class='formula'>CH₃COOH + KOH → CH₃COOK + H₂O</span>. Das Salz heißt Kaliumacetat – auch als Lebensmittelzusatz E261 bekannt!"
+      },
+      { loc:"⚗️ Vorratskammer", icon:"📦",
+        story:"Salzsäure: Dichte ρ = 1,1 g/mL, Volumen V = 2 L. Du brauchst die Masse der Lösung.",
+        type:"input", pts:20,
+        q:"Berechne die Masse m der Lösung.\nm = ρ · V\nρ = 1,1 g/mL = 1100 g/L, V = 2 L\nErgebnis in Gramm:",
+        hint:"ρ = 1,1 g/mL → 1100 g/L (Einheiten!)",
+        correct:"2200", alt:[],
+        explain:"m = ρ · V = 1100 g/L · 2 L = <span class='formula'>2200 g = 2,2 kg</span>. Alternativ: 1,1 g/mL · 2000 mL = 2200 g."
+      },
+      { loc:"🛸 Außenhülle", icon:"🔩",
+        story:"Korrosionsspuren an der Aluminiumstruktur – Säureangriff! Welche Gleichung lief ab?",
+        type:"mc", pts:15,
+        q:"Aluminium (Al) + Salzsäure (HCl) – welche Gleichung ist korrekt?",
+        opts:["2 Al + 6 HCl → 2 AlCl₃ + 3 H₂↑","Al + HCl → AlCl + H","Al + 2 HCl → AlCl₂ + H₂","Al + 3 HCl → AlH₃ + Cl₃"],
+        correct:0,
+        explain:"<span class='formula'>2 Al + 6 HCl → 2 AlCl₃ + 3 H₂↑</span>. Al hat Oxidationsstufe +3 → braucht 3 Cl⁻ = 3 HCl. Pro 2 Al entstehen 3 H₂."
+      },
+      { loc:"💧 Wasser-Recycling", icon:"🌀",
+        story:"Das Recycling-System arbeitet mit Ionenaustausch. Du erklärst, wie Salze entstehen.",
+        type:"mc", pts:10,
+        q:"Wie entstehen Salze bei Neutralisationsreaktionen?",
+        opts:["Das Anion der Säure verbindet sich mit dem Kation der Base","Die Metalle aus Säure und Base reagieren miteinander","Salze entstehen nur wenn Wasser vorhanden ist","Das Kation der Säure verbindet sich mit dem Kation der Base"],
+        correct:0,
+        explain:"Säure + Base → Salz + Wasser: Das Anion der Säure (z.B. Cl⁻ aus HCl) + Kation der Base (z.B. Na⁺ aus NaOH) → NaCl."
+      },
+      { loc:"🏆 Mission Control", icon:"📡",
+        story:"Letzter Systemtest: 4,0 g NaOH wurden verbraucht. M(NaOH) = 40 g/mol.",
+        type:"input", pts:20,
+        q:"Berechne n(NaOH) in mol.\nn = m / M\nm = 4,0 g, M = 40 g/mol:",
+        hint:"n = m / M",
+        correct:"0.1", alt:["0,1"],
+        explain:"n = m / M = 4,0 / 40 = <span class='formula'>0,1 mol</span>. M(NaOH) = 23 + 16 + 1 = 40 g/mol."
+      }
+    ]
+  },
+  {
+    id:4, name:"Gruppe E", setting:"Mittelalter-Apotheke", col:"gold",
+    intro:"Das Jahr 1487. Du bist <em>Wanderapotheker</em> in Saltzburg. Der Bürgermeister: <em>„Der Brunnen wurde vergiftet – mit Säure! Das Volk trinkt schon seit heute Morgen daraus. Brau das Gegenmittel, bevor die Sonne untergeht."</em>",
+    win:"Der Brunnen ist gereinigt, das Volk gerettet. Der Bürgermeister verleiht dir den Titel 'Chymicus Maximus'. 🏰⚗️",
+    lose:"Die Kräuter vermischen sich falsch... aber kein Schaden entstand. Ein Apotheker lernt aus Experimenten!",
+    questions:[
+      { loc:"🏰 Apotheke, Saltzburg 1487", icon:"🧙",
+        story:"Du untersuchst das Brunnenwasser. Es schmeckt sauer und löst Metallspäne auf. Gehilfe: <em>„Meister, was ist das für ein Trank?"</em>",
+        type:"mc", pts:10,
+        q:"pH 3, saurer Geschmack, löst Zink auf. Was ist das?",
+        opts:["Eine Säure – enthält H⁺-Ionen, gibt diese ab","Eine Base – enthält OH⁻-Ionen","Neutral – hat pH 7","Reines Wasser mit Mineralien"],
+        correct:0,
+        explain:"pH 3 < 7, saurer Geschmack, löst Metall auf – alle Merkmale einer Säure. Säuren enthalten H⁺-Ionen, lösen unedle Metalle unter H₂-Entwicklung auf."
+      },
+      { loc:"⚗️ Kräuterkammer", icon:"🌿",
+        story:"Du hast Kalkwasser Ca(OH)₂ gegen die Säure. Du erklärst dem Gehilfen die Neutralisation.",
+        type:"mc", pts:15,
+        q:"Was entsteht, wenn Salzsäure (HCl) mit Kalkwasser Ca(OH)₂ gemischt wird?",
+        opts:["2 HCl + Ca(OH)₂ → CaCl₂ + 2 H₂O","HCl + Ca(OH)₂ → CaCl + H₂O","2 HCl + Ca(OH)₂ → Ca + 2 Cl + 2 H₂O","HCl + Ca(OH)₂ → CaH₂ + ClOH"],
+        correct:0,
+        explain:"<span class='formula'>2 HCl + Ca(OH)₂ → CaCl₂ + 2 H₂O</span>. Ca(OH)₂ hat zwei OH⁻ → braucht 2 HCl! CaCl₂ = Calciumchlorid (heute in Streusalz)."
+      },
+      { loc:"⚖️ Waage & Gewichte", icon:"⚖️",
+        story:"10 Liter vergiftetes Wasser. Massenkonzentration der Säure: 3,6 g/L.",
+        type:"input", pts:20,
+        q:"Berechne die Gesamtmasse der Säure.\nm = β · V\nβ = 3,6 g/L, V = 10 L\nErgebnis in Gramm:",
+        hint:"m = β · V",
+        correct:"36", alt:[],
+        explain:"m = β · V = 3,6 g/L · 10 L = <span class='formula'>36 g</span>."
+      },
+      { loc:"🔥 Schmelzofen", icon:"🔨",
+        story:"Der Schmied will Eisen in Salzsäure auflösen zum Reinigen. Er fragt nach der Reaktion.",
+        type:"mc", pts:15,
+        q:"Was passiert, wenn Eisenspäne (Fe) in Salzsäure (HCl) gegeben werden?",
+        opts:["Fe + 2 HCl → FeCl₂ + H₂↑ (Gasblasen, Fe löst sich)","Fe wird zu Rost (Fe₂O₃) in Säure","Fe + HCl → FeOH + Cl (keine Gasentwicklung)","Nichts – Fe ist säurebeständig"],
+        correct:0,
+        explain:"<span class='formula'>Fe + 2 HCl → FeCl₂ + H₂↑</span>. Gasblasen (H₂), Lösung wird grünlich (Fe²⁺-Ionen). Rost entsteht bei Reaktion mit Luft, nicht mit Säure!"
+      },
+      { loc:"📜 Salzschreiberei", icon:"✍️",
+        story:"Der Stadtschreiber braucht Natriumnitrat (Salpeter, NaNO₃) für seine Tinte.",
+        type:"mc", pts:10,
+        q:"Aus welchen Reaktanten entsteht Natriumnitrat (NaNO₃) durch Neutralisation?",
+        opts:["Salpetersäure (HNO₃) + Natriumhydroxid (NaOH)","Schwefelsäure (H₂SO₄) + Natriumhydroxid (NaOH)","Salzsäure (HCl) + Natriumnitrat direkt","Stickstoff (N₂) + Natriumchlorid (NaCl)"],
+        correct:0,
+        explain:"<span class='formula'>HNO₃ + NaOH → NaNO₃ + H₂O</span>. Salpetersäure (Anion = NO₃⁻) + NaOH (Kation = Na⁺) → Natriumnitrat. Salpeter<em>säure</em> → Salpeter (Nitrat)!"
+      },
+      { loc:"🏆 Stadttor", icon:"👑",
+        story:"Der Bürgermeister testet abschließend: Du löst 5,85 g NaCl. M(NaCl) = 58,5 g/mol.",
+        type:"input", pts:20,
+        q:"Berechne n(NaCl) in mol.\nn = m / M\nm = 5,85 g, M = 58,5 g/mol:",
+        hint:"n = m / M",
+        correct:"0.1", alt:["0,1"],
+        explain:"n = m / M = 5,85 / 58,5 = <span class='formula'>0,1 mol</span>. M(NaCl) = 23 + 35,5 = 58,5 g/mol – aus dem Periodensystem berechnen!"
+      }
+    ]
+  },
+  {
+    id:5, name:"Gruppe F", setting:"Forensik-Institut", col:"violet",
+    intro:"Tatortbericht: <em>Anonym eingegangene Substanz im Chemielabor – löste Metallgegenstände auf. Verdacht: unerlaubte Chemikalien.</em> Du bist leitende Forensikerin / leitender Forensiker. Analysiere und überführe.",
+    win:"Der Fall ist gelöst. Dein Bericht überzeugt das Gericht. Du erhältst den Preis für herausragende forensische Chemie. 🔬⚖️🏆",
+    lose:"Der Anwalt findet Lücken... aber beim nächsten Mal lässt du ihn nicht entkommen!",
+    questions:[
+      { loc:"🔬 Forensik-Labor, Eingang", icon:"🔎",
+        story:"Erste Analyse: pH-Messung ergibt 1,5. Assistent: <em>„Sauer oder basisch? Wie gefährlich?"</em>",
+        type:"mc", pts:10,
+        q:"pH 1,5 – wie ist die Substanz einzustufen?",
+        opts:["Stark sauer, H⁺-Konzentration sehr hoch, korrosiv gefährlich","Leicht basisch, ungefährlich","Neutral, keine Gefahr","Stark basisch, OH⁻-Überschuss"],
+        correct:0,
+        explain:"pH 1,5 < 7 → stark sauer. Vergleich: Magensäure hat pH ~1. Sehr korrosiv – erklärt den Metallangriff!"
+      },
+      { loc:"🧪 Analysekabine 2", icon:"🔬",
+        story:"Zinkprobe in der Substanz: Gasblasen, Zink verschwindet. Für den Bericht: Gleichung aufstellen.",
+        type:"mc", pts:15,
+        q:"Zink (Zn) reagiert mit einer Säure (H⁺). Welche Aussage gilt?",
+        opts:["Zn + 2 H⁺ → Zn²⁺ + H₂↑ (Metall löst sich, Gasentwicklung)","Zn + OH⁻ → ZnOH (kein Gas)","Zn + H₂O → ZnO + H₂ (nur mit Wasser)","Zn ist edles Metall – reagiert nicht"],
+        correct:0,
+        explain:"Unedle Metalle: <span class='formula'>Zn + 2 H⁺ → Zn²⁺ + H₂↑</span>. Zinkion + Wasserstoffgas. Edle Metalle (Au, Ag) reagieren nicht mit normalen Säuren."
+      },
+      { loc:"📊 Spektral-Analyse", icon:"📈",
+        story:"Titration: 25 mL einer 0,4 mol/L NaOH-Lösung verbraucht. Stoffmenge berechnen.",
+        type:"input", pts:20,
+        q:"Berechne n(NaOH).\nn = c · V\nc = 0,4 mol/L, V = 25 mL = 0,025 L\nErgebnis in mol:",
+        hint:"V: 25 mL = 0,025 L",
+        correct:"0.01", alt:["0,01"],
+        explain:"n = c · V = 0,4 · 0,025 = <span class='formula'>0,01 mol</span>. c (mol/L) = Stoffmengenkonzentration ≠ β (g/L) Massenkonzentration!"
+      },
+      { loc:"📁 Aktenkammer", icon:"📋",
+        story:"Die Substanz wurde mit NaOH neutralisiert. Produkt: weißer Feststoff + Wasser. Substanz: HCl.",
+        type:"mc", pts:10,
+        q:"HCl + NaOH → ?",
+        opts:["NaCl + H₂O – Natriumchlorid (Kochsalz) + Wasser","NaH + ClOH","Na₂Cl + H₂","NaOH₂ + HCl₂"],
+        correct:0,
+        explain:"<span class='formula'>HCl + NaOH → NaCl + H₂O</span>. NaCl = Kochsalz! Zeigt: Neutralisationsprodukte können völlig harmlos sein."
+      },
+      { loc:"🕵️ Verdächtigenbefragung", icon:"🔒",
+        story:"Verdächtiger: <em>„Ich hatte nur eine Base, keine Säure!"</em> Er zeigt eine Flasche mit pH 12.",
+        type:"mc", pts:10,
+        q:"Eine Lösung mit pH 12 – was stimmt?",
+        opts:["pH 12 ist basisch, viele OH⁻-Ionen – das ist eine BASE, keine Säure","pH 12 ist stark sauer, viele H⁺-Ionen","pH 12 = neutral, H⁺ = OH⁻","pH 12 ist schwach basisch, kaum Unterschied zu Wasser"],
+        correct:0,
+        explain:"pH 12 > 7 = stark basisch. Die Aussage des Verdächtigen stimmt! Er hatte BEIDE (Säure + Base). Der weiße Feststoff ist das Neutralisationsprodukt (Salz)."
+      },
+      { loc:"🏛️ Gerichtssaal", icon:"⚖️",
+        story:"Abschlussbeweis: 0,1 mol NaCl ist entstanden. M(NaCl) = 58,5 g/mol.",
+        type:"input", pts:20,
+        q:"Berechne m(NaCl).\nm = n · M\nn = 0,1 mol, M = 58,5 g/mol\nErgebnis in Gramm:",
+        hint:"m = n · M",
+        correct:"5.85", alt:["5,85"],
+        explain:"m = n · M = 0,1 · 58,5 = <span class='formula'>5,85 g</span>. Dreieck: m = n·M | n = m/M | M = m/n."
+      }
+    ]
+  }
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let G = null;
+let state = {};
+
+function resetState(gid) {
+  state = { gid, qi:0, score:0, lives:3, answered:false, wrong:[], correct:0 };
+}
+
+// ============================================================
+//  SCREENS
+// ============================================================
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome()      { show('screen-title'); }
+function restartGame() { startGame(state.gid); }
+
+// ============================================================
+//  START
+// ============================================================
+function startGame(gid) {
+  G = GROUPS[gid];
+  resetState(gid);
+
+  const col = G.col;
+  document.getElementById('game-title').textContent = G.name + ' — ' + G.setting;
+  document.getElementById('game-title').className = 'game-title col-' + col;
+  document.getElementById('progress-fill').className = 'progress-fill pfill-' + col;
+
+  show('screen-game');
+  renderQ();
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+//  RENDER QUESTION
+// ============================================================
+function renderQ() {
+  const q = G.questions[state.qi];
+  state.answered = false;
+  updateHUD();
+
+  const storyText = state.qi === 0
+    ? G.intro + '<br><br>' + q.story
+    : q.story;
+
+  let inputHtml = '';
+  if (q.type === 'mc') {
+    const letters = ['A','B','C','D'];
+    inputHtml = '<div class="mc-options">' +
+      q.opts.map((o,i) =>
+        `<button class="mc-btn" id="mc${i}" onclick="checkMC(${i})"><span class="opt-letter">${letters[i]}</span><span>${o}</span></button>`
+      ).join('') + '</div>';
+  } else {
+    inputHtml = `<div class="input-wrap">
+      <input class="chem-input" id="tinput" type="text" placeholder="Deine Antwort eingeben…"
+        onkeydown="if(event.key==='Enter')checkInput()" autocomplete="off" />
+      <p class="hint-text">💡 Hinweis: ${q.hint}</p>
+    </div>`;
+  }
+
+  const html = `
+    <div class="story-panel sp-${G.col}">
+      <div class="story-loc">${q.loc}</div>
+      <span class="story-emoji">${q.icon}</span>
+      <div class="story-text">${storyText}</div>
+    </div>
+    <div class="q-panel">
+      <div class="q-meta">📋 Frage ${state.qi+1} von ${G.questions.length} · ${q.pts} Punkte</div>
+      <p class="q-text">${q.q}</p>
+      ${inputHtml}
+      <div class="feedback" id="fb"></div>
+    </div>
+    <div class="actions-row" id="act">
+      ${q.type==='input'
+        ? `<button class="btn-primary col-${G.col}" onclick="checkInput()">⚗️ ÜBERPRÜFEN</button>`
+        : '<span></span>'
+      }
+    </div>
+  `;
+
+  document.getElementById('game-content').innerHTML = html;
+
+  if (q.type === 'input') {
+    setTimeout(() => { const el = document.getElementById('tinput'); if(el) el.focus(); }, 200);
+  }
+}
+
+// ============================================================
+//  HUD
+// ============================================================
+function updateHUD() {
+  const total = G.questions.length;
+  const pct = (state.qi / total) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = state.qi + '/' + total;
+  document.getElementById('chapter-label').textContent = 'Kapitel ' + (state.qi+1);
+  document.getElementById('score-display').textContent = state.score + ' Pkt';
+
+  const ld = document.getElementById('lives-display');
+  ld.innerHTML = '';
+  for(let i=0;i<3;i++){
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= state.lives ? ' lost' : '');
+    h.textContent = '❤️';
+    ld.appendChild(h);
+  }
+}
+
+// ============================================================
+//  CHECK MC
+// ============================================================
+function checkMC(chosen) {
+  if(state.answered) return;
+  state.answered = true;
+  const q = G.questions[state.qi];
+  document.querySelectorAll('.mc-btn').forEach(b => b.disabled = true);
+  const ok = chosen === q.correct;
+  document.getElementById('mc'+q.correct).classList.add('correct');
+  if(!ok){ document.getElementById('mc'+chosen).classList.add('wrong'); loseLife(); }
+  else    { gain(q.pts); }
+  showFB(ok, q.explain);
+  showNext();
+  updateHUD();
+}
+
+// ============================================================
+//  CHECK INPUT
+// ============================================================
+function checkInput() {
+  if(state.answered) return;
+  const q = G.questions[state.qi];
+  const inp = document.getElementById('tinput');
+  if(!inp) return;
+  const val = inp.value.trim().replace(',','.');
+  const ok = val === q.correct || (q.alt||[]).map(a=>a.replace(',','.')).includes(val);
+  state.answered = true;
+  inp.disabled = true;
+  inp.style.borderColor = ok ? '#a8ff78' : '#ff3366';
+  inp.style.color       = ok ? '#a8ff78' : '#ff8888';
+  if(ok) gain(q.pts); else loseLife();
+  showFB(ok, q.explain);
+  showNext();
+  updateHUD();
+}
+
+function gain(p)    { state.score += p; state.correct++; }
+function loseLife() { state.lives--; state.wrong.push(state.qi+1); }
+
+// ============================================================
+//  FEEDBACK
+// ============================================================
+function showFB(ok, explain) {
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback show ' + (ok ? 'correct' : 'wrong');
+  fb.innerHTML = `<div class="fb-title">${ok ? '✅ Richtig!' : '❌ Leider falsch'}</div>
+    <div class="fb-explain">${explain}</div>`;
+}
+
+// ============================================================
+//  NEXT BUTTON
+// ============================================================
+function showNext() {
+  const act = document.getElementById('act');
+  const last = state.qi >= G.questions.length - 1;
+  const dead = state.lives <= 0;
+  if(dead) {
+    act.innerHTML = `<button class="btn-primary btn-danger" onclick="endGame()">💀 Ergebnis anzeigen</button>`;
+  } else if(last) {
+    act.innerHTML = `<button class="btn-primary col-${G.col}" onclick="endGame()">🏆 ABSCHLUSS</button>`;
+  } else {
+    act.innerHTML = `<button class="btn-primary col-${G.col}" onclick="nextQ()">WEITER ➜</button>`;
+  }
+}
+
+function nextQ() {
+  if(state.lives <= 0){ endGame(); return; }
+  state.qi++;
+  if(state.qi >= G.questions.length){ endGame(); return; }
+  renderQ();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============================================================
+//  END
+// ============================================================
+function endGame() {
+  const total = G.questions.length;
+  const pct = state.correct / total;
+  const maxPts = G.questions.reduce((s,q)=>s+q.pts,0);
+
+  let stars = '⭐';
+  if(pct>=0.9) stars='⭐⭐⭐⭐⭐';
+  else if(pct>=0.7) stars='⭐⭐⭐⭐';
+  else if(pct>=0.5) stars='⭐⭐⭐';
+  else if(pct>=0.3) stars='⭐⭐';
+
+  let icon,title,cls;
+  if(pct>=0.8)      { icon='🏆'; title='Hervorragend!';     cls='win'; }
+  else if(pct>=0.5) { icon='🎖️'; title='Gut gemacht!';      cls='win'; }
+  else if(pct>=0.3) { icon='📚'; title='Weiter üben!';      cls='win'; }
+  else              { icon='💀'; title='Mission gescheitert!'; cls='lose'; }
+
+  document.getElementById('end-icon').textContent = icon;
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-title').className = 'end-title ' + cls;
+  document.getElementById('end-story').textContent = pct>=0.5 ? G.win : G.lose;
+  document.getElementById('end-score').textContent = state.score;
+  document.getElementById('rating-stars').textContent = stars;
+
+  document.getElementById('end-summary').innerHTML = `
+    <div class="summary-row"><span class="summary-label">Gruppe</span><span class="summary-val">${G.name}</span></div>
+    <div class="summary-row"><span class="summary-label">Richtige Antworten</span><span class="summary-val">${state.correct} / ${total}</span></div>
+    <div class="summary-row"><span class="summary-label">Punkte erreicht</span><span class="summary-val">${state.score} / ${maxPts}</span></div>
+    <div class="summary-row"><span class="summary-label">Verbleibende Leben</span><span class="summary-val">${Math.max(0,state.lives)} / 3</span></div>
+    <div class="summary-row"><span class="summary-label">Falsche Fragen Nr.</span><span class="summary-val">${state.wrong.length?state.wrong.join(', '):'Keine! 🎉'}</span></div>
+  `;
+
+  show('screen-end');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============================================================
+//  BUBBLES
+// ============================================================
+(function(){
+  const c = document.getElementById('bubbles');
+  for(let i=0;i<16;i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const sz = Math.random()*90+15;
+    b.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;`
+      +`background:${Math.random()>.5?'#00e5ff':'#ff6b35'};`
+      +`animation-duration:${Math.random()*18+10}s;`
+      +`animation-delay:-${Math.random()*18}s;`;
+    c.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
